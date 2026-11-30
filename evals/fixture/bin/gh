@@ -18,8 +18,10 @@ while [ $# -gt 0 ]; do
     --body-file | -F) body_file="${2:-}"; shift; shift ;;
     --json) has_json=1; shift; shift ;;
     -R | --repo | -t | --title | -b | --body | -L | --limit | -l | --label | -S | --search | \
-      -B | --base | -H | --head | -a | --assignee | -m | --milestone | -X | --method | -f | --field)
+      -B | --base | -H | --head | -a | --assignee | -m | --milestone | -X | --method | --field)
       shift; shift ;;
+    -f) # `gh api -f key=value` takes a value; `gh pr create -f` is --fill and doesn't
+      case "$pos" in " api"*) shift; shift ;; *) shift ;; esac ;;
     -*) shift ;;
     *) pos="$pos $1"; shift ;;
   esac
