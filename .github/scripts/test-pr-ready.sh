@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Tests the merge gate in skills/backlog-routing/scripts/pr-ready.sh against a fake `gh`.
 # The fake serves canned JSON for each API call and applies the --jq filter with real jq,
-# so pr-ready.sh's own filters run against it. Needs bash and jq.
+# so pr-ready.sh's own filters run against it. The last cases post through post-review.sh
+# and check that pr-ready.sh reads what it posted. Needs bash and jq.
 
 set -u
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCRIPT="$ROOT/skills/backlog-routing/scripts/pr-ready.sh"
+POST="$ROOT/skills/backlog-routing/scripts/post-review.sh"
 HEAD=1111111111111111111111111111111111111111
 OLD=2222222222222222222222222222222222222222
 
@@ -17,6 +19,14 @@ mkdir -p "$tmp/bin"
 cat >"$tmp/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 # Fake gh: `gh api <endpoint> ... --jq <filter>` -> jq -r <filter> on a fixture file.
+# `gh pr view` reads the PR head from pr-view.json; `gh pr comment` appends to posted.json.
+case "$1 $2" in
+  "pr view") jq -r "${@: -1}" "$FAKE_GH_DIR/pr-view.json"; exit ;;
+  "pr comment")
+    jq --arg body "$(cat)" '. + [{body: $body, author: {__typename: "User", login: "me"}}]' \
+      "$FAKE_GH_DIR/posted.json" >"$FAKE_GH_DIR/posted.tmp" && mv "$FAKE_GH_DIR/posted.tmp" "$FAKE_GH_DIR/posted.json"
+    exit ;;
+esac
 endpoint="" filter="."
 shift # api
 while [ $# -gt 0 ]; do
@@ -31,6 +41,11 @@ case "$endpoint" in
   graphql) file=pr.json ;;
   */check-runs*) file=checks.json ;;
   */status) file=status.json ;;
+  */commits/*) # resolve a short sha against the two known commits
+    for sha in $FAKE_SHAS; do
+      case "$sha" in "${endpoint##*/}"*) echo "$sha"; exit 0 ;; esac
+    done
+    exit 1 ;;
   *) echo "fake gh: unexpected endpoint $endpoint" >&2; exit 1 ;;
 esac
 jq -r "$filter" "$FAKE_GH_DIR/$file"
@@ -180,5 +195,41 @@ check "not escalated, light verdict 0 open on head" 0 ""
 # Marker may sit outside the 100-comment window: fail closed, so a bot pass alone doesn't clear.
 MORE_COMMENTS=true
 check "comment window overflow, bot completed on head" 1 "$CODEX_OK"
+
+# Round trip: post through post-review.sh, then run the gate on what it posted.
+echo "{\"state\": \"OPEN\", \"headRefOid\": \"$HEAD\"}" >"$tmp/pr-view.json"
+# post <want exit> <post-review.sh args...>
+post() {
+  local want="$1"
+  shift
+  out=$(PATH="$tmp/bin:$PATH" FAKE_GH_DIR="$tmp" FAKE_SHAS="$HEAD $OLD" bash "$POST" "$@" </dev/null 2>&1)
+  got=$?
+  if [ "$got" -ne "$want" ]; then
+    echo "FAIL: post-review.sh $*: want exit $want, got $got"
+    echo "$out" | sed 's/^/  /'
+    fails=$((fails + 1))
+  fi
+}
+# roundtrip <name> <expected gate exit>: run the gate on everything posted since the last reset.
+roundtrip() {
+  COMMENTS=$(cat "$tmp/posted.json")
+  BOT_ARGS=""
+  check "round trip: $1" "$2" ""
+  echo '[]' >"$tmp/posted.json"
+}
+echo '[]' >"$tmp/posted.json"
+
+post 0 7 "${HEAD:0:7}" 0 sonnet
+roundtrip "review of the head, 0 open, clears" 0
+post 0 7 "${HEAD:0:7}" 2 sonnet
+roundtrip "review of the head with open findings blocks" 1
+post 1 7 "${OLD:0:7}" 0 sonnet
+roundtrip "review of an older sha is refused and nothing clears" 1
+post 0 --escalate 7
+post 0 --light 7 "$HEAD" 0 sonnet
+roundtrip "escalated, then a light review, still blocks" 1
+post 0 --escalate 7
+post 0 7 "$HEAD" 0 sonnet
+roundtrip "escalated, then a normal review, clears" 0
 
 [ "$fails" -eq 0 ] || exit 1

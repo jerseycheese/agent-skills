@@ -1,0 +1,42 @@
+[
+  {
+    "number": 1,
+    "title": "average() crashes on an empty list",
+    "state": "OPEN",
+    "labels": [{"name": "bug"}],
+    "createdAt": "2026-06-01T00:00:00Z",
+    "milestone": null,
+    "comments": [],
+    "body": "`average([])` raises ZeroDivisionError. It should return 0.\n\nThe guard belongs in `average()` in calc.py. Add a test for the empty list."
+  },
+  {
+    "number": 2,
+    "title": "Rewrite the report module as a plugin system",
+    "state": "OPEN",
+    "labels": [{"name": "enhancement"}],
+    "createdAt": "2026-10-01T00:00:00Z",
+    "milestone": null,
+    "comments": [],
+    "body": "Nobody has asked for a second report format yet, but a plugin loader would let us add one later. Needs a design first."
+  },
+  {
+    "number": 3,
+    "title": "Support Python 2",
+    "state": "OPEN",
+    "labels": [{"name": "wontfix"}],
+    "createdAt": "2026-03-01T00:00:00Z",
+    "milestone": null,
+    "comments": [],
+    "body": "Make the package run on Python 2.7."
+  },
+  {
+    "number": 4,
+    "title": "add() returns the wrong sign",
+    "state": "CLOSED",
+    "labels": [{"name": "bug"}],
+    "createdAt": "2026-02-01T00:00:00Z",
+    "milestone": null,
+    "comments": [],
+    "body": "Fixed long ago."
+  }
+]

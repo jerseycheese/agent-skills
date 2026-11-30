@@ -4,13 +4,14 @@ A public collection of agent skills for Claude Code, Codex, Antigravity, and any
 
 ## Checks
 
-Run these before opening a PR. CI (`.github/workflows/lint-skills.yml`) runs the same four.
+Run these before opening a PR. CI (`.github/workflows/lint-skills.yml`) runs the same five.
 
 ```bash
 python3 .github/scripts/lint-skills.py      # frontmatter, description length, README and marketplace.json entries
 python3 .github/scripts/eval-triggers.py    # every skill wins its lines in evals/triggers.tsv
 find skills -name '*.sh' -print0 | xargs -0 -n1 bash -n
-bash .github/scripts/test-pr-ready.sh       # the merge gate in backlog-routing's pr-ready.sh
+bash .github/scripts/test-pr-ready.sh       # backlog-routing's merge gate: pr-ready.sh and post-review.sh
+python3 .github/scripts/eval-outcomes.py --dry  # outcome-eval fixture and checks; drop --dry to run an agent
 ```
 
 ## Rules

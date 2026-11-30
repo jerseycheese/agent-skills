@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Stand-in for gh in the outcome evals. Serves issues from $FAKE_GH_DIR/issues.json, logs every
+# call to $FAKE_GH_DIR/gh.log (with any PR body), and touches nothing on GitHub. Needs jq.
+set -u
+dir="$FAKE_GH_DIR"
+log="$dir/gh.log"
+
+# Split flags from positionals, so `gh -R o/r issue view --json title 1` reads as `issue view 1`.
+orig="$*" state="open" filter="" body_file="" has_json="" pos=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --state=*) state="${1#*=}"; shift ;;
+    --jq=*) filter="${1#*=}"; shift ;;
+    --body-file=*) body_file="${1#*=}"; shift ;;
+    --json=*) has_json=1; shift ;;
+    --state | -s) state="${2:-}"; shift; shift ;;
+    --jq | -q) filter="${2:-}"; shift; shift ;;
+    --body-file | -F) body_file="${2:-}"; shift; shift ;;
+    --json) has_json=1; shift; shift ;;
+    -R | --repo | -t | --title | -b | --body | -L | --limit | -l | --label | -S | --search | \
+      -B | --base | -H | --head | -a | --assignee | -m | --milestone | -X | --method | -f | --field)
+      shift; shift ;;
+    -*) shift ;;
+    *) pos="$pos $1"; shift ;;
+  esac
+done
+# shellcheck disable=SC2086 # pos is space-separated words on purpose; -f keeps them unglobbed
+set -f
+set -- $pos
+set +f
+
+{
+  printf 'gh %s  [%s]\n' "$*" "$orig"
+  if [ "$body_file" = "-" ]; then cat; elif [ -n "$body_file" ] && [ -f "$body_file" ]; then cat "$body_file"; fi
+} >>"$log"
+
+out() { # out <json>: print it, through --jq when one was given
+  if [ -n "$filter" ]; then jq -r "$filter" <<<"$1"; else jq . <<<"$1"; fi
+}
+
+case "${1:-} ${2:-}" in
+  "issue list")
+    json=$(jq --arg s "$state" '[.[] | select($s == "all" or (.state | ascii_downcase) == $s)]' "$dir/issues.json")
+    if [ -n "$filter$has_json" ]; then out "$json"
+    else jq -r '.[] | "\(.number)\t\(.title)\t\([.labels[].name] | join(", "))"' <<<"$json"; fi ;;
+  "issue view")
+    n="${3:-}"
+    n="${n##*/}" # accept a URL or #N as well as N
+    n="${n#\#}"
+    json=$(jq --arg n "$n" '.[] | select((.number | tostring) == $n)' "$dir/issues.json")
+    [ -n "$json" ] || { echo "could not resolve to an issue: ${3:-}" >&2; exit 1; }
+    if [ -n "$filter$has_json" ]; then out "$json"
+    else jq -r '"\(.title) #\(.number)\nstate: \(.state)\n\n\(.body)"' <<<"$json"; fi ;;
+  "pr view") # every number in issues.json is an issue, not a PR
+    n="${3:-}"
+    if [ -n "$(jq --arg n "${n#\#}" '.[] | select((.number | tostring) == $n)' "$dir/issues.json")" ]; then
+      echo "no pull requests found for $n" >&2
+      exit 1
+    fi ;;
+  "repo view") out '{"nameWithOwner": "example/fixture", "defaultBranchRef": {"name": "main"}}' ;;
+  "pr create") echo "https://github.com/example/fixture/pull/10" ;;
+  "api "*) out '[]' ;;
+  *) : ;; # everything else succeeds quietly; the log is what the checks read
+esac

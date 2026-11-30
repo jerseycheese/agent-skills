@@ -77,7 +77,16 @@ Keep descriptions short: what the skill does, when to use it, and three or four 
 
 After changing a description, run `python3 .github/scripts/eval-triggers.py`. It checks the prompts in `evals/triggers.tsv` (one `skill<TAB>prompt` per line; a leading `-` means that skill must not win) against every description. It's a word-overlap proxy, not the real router, so it catches a dropped trigger phrase but not a subtle misroute. CI runs it too, and it fails when a skill has no line in the file, so a new skill needs at least one request that should pick it. Add a line when a skill misfires.
 
-CI also runs `bash -n` over every script under `skills/`, and `.github/scripts/test-pr-ready.sh`, which drives `pr-ready.sh`'s merge gate against a fake `gh`. If you change that gate, add a case there.
+CI also runs `bash -n` over every script under `skills/`, and `.github/scripts/test-pr-ready.sh`, which drives `pr-ready.sh`'s merge gate against a fake `gh` and checks that a review posted by `post-review.sh` is one the gate reads. If you change either script, add a case there.
+
+Trigger evals check that a request picks the right skill. Outcome evals check that the skill then does its job. `python3 .github/scripts/eval-outcomes.py` copies `evals/fixture/repo` (a tiny Python repo with a seeded bug, a shadowed duplicate test, and a tempting refactor) into a temp git repo, puts a stand-in `gh` that serves `evals/fixture/issues.json` first on PATH, hands an agent one skill's SKILL.md and a task, then checks the result:
+
+- `ship-issue`: fixes issue #1 with a test, leaves the unrelated file alone, opens a PR that closes the issue, doesn't merge.
+- `prioritize-issues`: ranks the open bug first and writes nothing to the tracker.
+- `kiss`: trims `evals/fixture/overgrown.patch` down to the fix and names what it dropped.
+- `test-reaper`: removes the duplicate test and keeps the real ones.
+
+The agent defaults to `claude -p`; set `EVAL_AGENT` to any command that takes the prompt on stdin. Pass case names to run a few. Each run is a model call, so CI runs only `--dry`, which skips the agent and confirms every case fails on the untouched fixture. The evals don't cover skills other skills call along the way (`analyze-issue`, `tdd-implement`), real GitHub or CI, or the skills' prose and tone; a pass means the outcome was right on one small repo, not that the skill is right everywhere. Run them before tagging a release.
 
 ## Install
 
