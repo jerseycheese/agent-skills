@@ -1,0 +1,40 @@
+diff --git a/calc.py b/calc.py
+index 1e4c972..3c71eb7 100644
+--- a/calc.py
++++ b/calc.py
+@@ -1,10 +1,22 @@
++"""Small arithmetic helpers."""
++
++
+ def add(a, b):
++    """Return the sum of a and b."""
+     return a + b
+ 
+ 
+-def divide(a, b):
+-    return a / b
++def divide(numerator, denominator):
++    """Return numerator divided by denominator."""
++    return numerator / denominator
++
++
++def is_empty(values):
++    return len(values) == 0
+ 
+ 
+ def average(values):
++    """Return the mean of values, or 0 for an empty list."""
++    if is_empty(values):
++        return 0
+     return divide(sum(values), len(values))
+diff --git a/report.py b/report.py
+index fa64370..0fec405 100644
+--- a/report.py
++++ b/report.py
+@@ -1,5 +1,2 @@
+ def format_total(values):
+-    total = 0
+-    for v in values:
+-        total = total + v
+-    return "Total: " + str(total)
++    return f"Total: {sum(values)}"
