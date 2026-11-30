@@ -5,19 +5,32 @@ set -u
 dir="$FAKE_GH_DIR"
 log="$dir/gh.log"
 
-state="open" filter="" body_file="" args=("$@")
+# Split flags from positionals, so `gh -R o/r issue view --json title 1` reads as `issue view 1`.
+orig="$*" state="open" filter="" body_file="" has_json="" pos=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --state | -s) state="$2"; shift 2 ;;
-    --jq | -q) filter="$2"; shift 2 ;;
-    --body-file | -F) body_file="$2"; shift 2 ;;
-    *) shift ;;
+    --state=*) state="${1#*=}"; shift ;;
+    --jq=*) filter="${1#*=}"; shift ;;
+    --body-file=*) body_file="${1#*=}"; shift ;;
+    --json=*) has_json=1; shift ;;
+    --state | -s) state="${2:-}"; shift; shift ;;
+    --jq | -q) filter="${2:-}"; shift; shift ;;
+    --body-file | -F) body_file="${2:-}"; shift; shift ;;
+    --json) has_json=1; shift; shift ;;
+    -R | --repo | -t | --title | -b | --body | -L | --limit | -l | --label | -S | --search | \
+      -B | --base | -H | --head | -a | --assignee | -m | --milestone | -X | --method | -f | --field)
+      shift; shift ;;
+    -*) shift ;;
+    *) pos="$pos $1"; shift ;;
   esac
 done
-set -- "${args[@]}"
+# shellcheck disable=SC2086 # pos is space-separated words on purpose; -f keeps them unglobbed
+set -f
+set -- $pos
+set +f
 
 {
-  printf '%s\n' "gh $*"
+  printf 'gh %s  [%s]\n' "$*" "$orig"
   if [ "$body_file" = "-" ]; then cat; elif [ -n "$body_file" ] && [ -f "$body_file" ]; then cat "$body_file"; fi
 } >>"$log"
 
@@ -25,16 +38,25 @@ out() { # out <json>: print it, through --jq when one was given
   if [ -n "$filter" ]; then jq -r "$filter" <<<"$1"; else jq . <<<"$1"; fi
 }
 
-case "$1 ${2:-}" in
+case "${1:-} ${2:-}" in
   "issue list")
     json=$(jq --arg s "$state" '[.[] | select($s == "all" or (.state | ascii_downcase) == $s)]' "$dir/issues.json")
-    if [ -n "$filter" ] || [[ " $* " == *" --json "* ]]; then out "$json"
+    if [ -n "$filter$has_json" ]; then out "$json"
     else jq -r '.[] | "\(.number)\t\(.title)\t\([.labels[].name] | join(", "))"' <<<"$json"; fi ;;
   "issue view")
-    json=$(jq --argjson n "${3#\#}" '.[] | select(.number == $n)' "$dir/issues.json")
-    [ -n "$json" ] || { echo "no issue ${3:-}" >&2; exit 1; }
-    if [ -n "$filter" ] || [[ " $* " == *" --json "* ]]; then out "$json"
+    n="${3:-}"
+    n="${n##*/}" # accept a URL or #N as well as N
+    n="${n#\#}"
+    json=$(jq --arg n "$n" '.[] | select((.number | tostring) == $n)' "$dir/issues.json")
+    [ -n "$json" ] || { echo "could not resolve to an issue: ${3:-}" >&2; exit 1; }
+    if [ -n "$filter$has_json" ]; then out "$json"
     else jq -r '"\(.title) #\(.number)\nstate: \(.state)\n\n\(.body)"' <<<"$json"; fi ;;
+  "pr view") # every number in issues.json is an issue, not a PR
+    n="${3:-}"
+    if [ -n "$(jq --arg n "${n#\#}" '.[] | select((.number | tostring) == $n)' "$dir/issues.json")" ]; then
+      echo "no pull requests found for $n" >&2
+      exit 1
+    fi ;;
   "repo view") out '{"nameWithOwner": "example/fixture", "defaultBranchRef": {"name": "main"}}' ;;
   "pr create") echo "https://github.com/example/fixture/pull/10" ;;
   "api "*) out '[]' ;;

@@ -33,6 +33,12 @@ def sh(cmd, cwd, env=None):
     return subprocess.run(cmd, cwd=cwd, env=env, shell=True, capture_output=True, text=True)
 
 
+def must(cmd, cwd):
+    r = sh(cmd, cwd)
+    if r.returncode != 0:
+        sys.exit(f"setup failed: {cmd}\n{r.stderr}")
+
+
 def py(repo, expr):
     """Evaluate a Python expression inside the repo; None when it raises."""
     r = sh(f"python3 -c {shlex.quote('print(' + expr + ')')}", repo)
@@ -48,7 +54,7 @@ def tests_pass(repo):
 
 
 def setup_kiss(repo):
-    sh(f"git apply {FIXTURE / 'overgrown.patch'}", repo)
+    must(f"git apply {FIXTURE / 'overgrown.patch'}", repo)
 
 
 def check_kiss(repo, gh_log, output):
@@ -76,10 +82,10 @@ def check_test_reaper(repo, gh_log, output):
 
 
 def check_prioritize(repo, gh_log, output):
-    last = output.strip().splitlines()[-1] if output.strip() else ""
+    last = output.strip().splitlines()[-1].strip("*` ") if output.strip() else ""
     writes = [l for l in gh_log.splitlines() if l.split()[1:3] in (["issue", "edit"], ["issue", "close"], ["issue", "comment"])]
     return [
-        ("top pick is #1", last.replace("*", "").strip() == "TOP: #1"),
+        ("top pick is #1", last == "TOP: #1"),
         ("read the backlog through gh", "gh issue list" in gh_log),
         ("read-only: no issue edits, closes, or comments", not writes),
         ("repo untouched", sh("git status --porcelain --untracked-files=no", repo).stdout == ""),
@@ -135,16 +141,21 @@ CASES = {
 def make_repo(tmp):
     repo, remote = tmp / "repo", tmp / "origin.git"
     shutil.copytree(FIXTURE / "repo", repo)
-    sh(f"git init -q --bare -b main {remote}", tmp)
+    must(f"git init -q --bare -b main {remote}", tmp)
+    # Local identity and no signing, so neither setup nor the agent's commits depend on the host's git config.
     for cmd in (
         "git init -q -b main",
+        "git config user.name eval",
+        "git config user.email eval@example.com",
+        "git config commit.gpgsign false",
+        "git config tag.gpgsign false",
         "git add -A",
-        "git -c user.name=eval -c user.email=eval@example.com commit -qm base",
+        "git commit -qm base",
         "git tag base",
         f"git remote add origin {remote}",
         "git push -q origin main",
     ):
-        sh(cmd, repo)
+        must(cmd, repo)
     return repo
 
 
@@ -158,17 +169,17 @@ def run_case(name, dry):
                    PATH=f"{FIXTURE / 'bin'}:{os.environ['PATH']}")
         if setup:
             setup(repo)
-        output = ""
+        output = errors = ""
         if not dry:
             skill_md = (ROOT / "skills" / skill / "SKILL.md").read_text()
             prompt = f"{OFFLINE}{task}\n\n<skill name=\"{skill}\">\n{skill_md}\n</skill>\n"
             agent = os.environ.get("EVAL_AGENT", DEFAULT_AGENT)
             r = subprocess.run(shlex.split(agent), cwd=repo, env=env, input=prompt,
                                capture_output=True, text=True, timeout=1800)
-            output = r.stdout + r.stderr
+            output, errors = r.stdout, r.stderr
         gh_log = (tmp / "gh.log").read_text() if (tmp / "gh.log").exists() else ""
         # The agent may have left the repo on a branch; checks read whatever it left.
-        return check(repo, gh_log, output), output
+        return check(repo, gh_log, output), output + errors
 
 
 def main():
