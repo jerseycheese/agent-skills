@@ -6,7 +6,9 @@
 # (bad argument, gh failure); callers that gate a merge on this should treat both as a stop.
 #
 # Run it from a checkout of the repo; owner/repo come from the git remote (or GH_REPO).
-# Needs only `gh`, authenticated, bash 3.2 or newer.
+# Needs `gh`, authenticated, bash 3.2 or newer, and perl (for the per-call time cap).
+# Each gh call is capped at PR_READY_GH_TIMEOUT seconds (default 60), so a stalled network
+# call exits 2 (couldn't tell) instead of hanging the caller.
 #
 # What counts, and why:
 # - CI: the newest check run per check suite and check name on the head sha, plus commit
@@ -54,6 +56,11 @@ die() {
   exit 2
 }
 
+# gh with a time cap. macOS has no `timeout`; perl execs gh in place, so the alarm kills gh itself.
+ghc() {
+  perl -e 'alarm shift; exec @ARGV or exit 127' "${PR_READY_GH_TIMEOUT:-60}" gh "$@"
+}
+
 bot=""
 if [ "${1:-}" = "--bot" ]; then
   bot="${2:-}"
@@ -72,7 +79,7 @@ case "$pr" in
   '' | *[!0-9]*) die "usage: pr-ready.sh [--bot <name>] <pr-number>" ;;
 esac
 
-repo=$(gh api 'repos/{owner}/{repo}' --jq .full_name) || die "can't resolve owner/repo"
+repo=$(ghc api 'repos/{owner}/{repo}' --jq .full_name) || die "can't resolve owner/repo"
 owner="${repo%%/*}"
 name="${repo#*/}"
 
@@ -138,7 +145,7 @@ query($owner: String!, $name: String!, $num: Int!) {
   }
 }'
 
-pr_lines=$(gh api graphql -f owner="$owner" -f name="$name" -F num="$pr" -f query="$pr_query" --jq "$pr_jq") \
+pr_lines=$(ghc api graphql -f owner="$owner" -f name="$name" -F num="$pr" -f query="$pr_query" --jq "$pr_jq") \
   || die "can't read PR #$pr in $repo"
 
 head_sha="" pr_state="" is_draft="" mergeable="" merge_state="" summary="none" summary_sha="-" threads_more="false"
@@ -173,9 +180,9 @@ status_jq='
 .statuses[]
 | "\(if .state == "success" then "pass" elif .state == "pending" then "pending" else "fail" end)\t\(.context)"'
 
-ci_lines=$(gh api "repos/$repo/commits/$head_sha/check-runs?filter=all&per_page=100" --jq "$ci_jq") \
+ci_lines=$(ghc api "repos/$repo/commits/$head_sha/check-runs?filter=all&per_page=100" --jq "$ci_jq") \
   || die "can't read check runs for $head_sha"
-status_lines=$(gh api "repos/$repo/commits/$head_sha/status" --jq "$status_jq") \
+status_lines=$(ghc api "repos/$repo/commits/$head_sha/status" --jq "$status_jq") \
   || die "can't read commit statuses for $head_sha"
 
 ci_total=0 ci_failed="" ci_pending="" ci_overflow=0
