@@ -62,9 +62,16 @@ Ask only for what can't be discovered: the project's name and one-line purpose i
 
 5. **Register it**: the projects map is `$PROJECTS_MAP` if set, else `~/Projects/CLAUDE.md`. If that file exists, append a row to its Active projects table (project path, stack, canonical ports). If it doesn't, skip this step and say so.
 
-6. **Smoke-test the doc**: following ONLY the new CLAUDE.md, start the dev server, hit its verify step, run the test command, then stop anything started. If a step doesn't work as written, fix the doc - not the expectations.
+6. **Seed the issue labels** (GitHub repos only, skip if `gh repo view` fails): `issue-maintenance` and `prioritize-issues` skip their priority pass when these labels are missing. `--force` makes it safe to re-run.
 
-7. **Commit** CLAUDE.md (plus the tracked `.claude/` canon and core files, if the repo tracks them) with a message saying what the manual covers. `settings.local.json` stays uncommitted.
+   ```bash
+   for l in high medium low post-mvp; do gh label create "priority:$l" --color f9d0c4 --force; done
+   for l in small medium large; do gh label create "complexity:$l" --color bfd4f2 --force; done
+   ```
+
+7. **Smoke-test the doc**: following ONLY the new CLAUDE.md, start the dev server, hit its verify step, run the test command, then stop anything started. If a step doesn't work as written, fix the doc - not the expectations.
+
+8. **Commit** CLAUDE.md (plus the tracked `.claude/` canon and core files, if the repo tracks them) with a message saying what the manual covers. `settings.local.json` stays uncommitted.
 
 ## Rules
 

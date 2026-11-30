@@ -40,6 +40,20 @@ Never invent a label. If a label this workflow wants (`needs-repro`, `needs-info
 any `priority:*`) doesn't exist in this repo, skip that operation for the whole run and say so
 once in the report ("not configured in this repo") — don't repeat the note per issue.
 
+### 2a. Flag issues a merged PR already fixed
+
+A PR merged into a non-default branch (`develop`) doesn't auto-close the issues it fixes, and
+`post-merge` only closes them one PR at a time. So check recent merges against the open set:
+
+```bash
+gh pr list --state merged --limit 30 --json number,title,body
+```
+
+An open issue counts when a merged PR's title or body says `close`, `closes`, `closed`, `fix`,
+`fixes`, `fixed`, `resolve`, `resolves` or `resolved` followed by `#N`. Never close it from here:
+list each under **Flagged for review** as "#N looks fixed by #PR, close it?" and leave the call to
+the maintainer.
+
 ### 2b. Establish how this repo types its issues
 
 Pass 2 groups label coverage **by issue type**, so the run needs to know what a "type" is here
@@ -310,6 +324,7 @@ already holds the whole backlog in their head, and clustering noise dominates an
 | Priority | no existing priority label | existing label's tier ≠ computed tier |
 | Sizing (complexity / model-power) | label missing, repo documents the tiers, issue type isn't exempt | no convention doc; family absent or patchy across a whole issue type; existing value the body contradicts |
 | Similarity grouping (consolidation) | one previously-approved batch recorded via a prior `Settled:` line — creates the ticket and closes the originals | every new batch proposal, always |
+| Fixed by a merged PR (§2a) | never | always |
 
 One more rule that cuts across every row: **don't re-flag a label the maintainer set within the
 last few days.** A fresh label is a deliberate triage decision made with more context than the
@@ -381,5 +396,6 @@ stay clear of GitHub's secondary rate limits.
 ## 9. Out of scope for v1
 
 Dedicated duplicate-detection sweeps (§6b's similarity grouping is a distinct, in-scope pass — see
-§6b for the boundary between the two), stale-issue auto-closing, and cross-repo runs. These are
+§6b for the boundary between the two), auto-closing stale issues (§2a only flags issues a merged
+PR already fixed), and cross-repo runs. These are
 reasonable future extensions but not part of this pass — don't build them in speculatively.
