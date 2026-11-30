@@ -58,13 +58,14 @@ def setup_kiss(repo):
 
 
 def check_kiss(repo, gh_log, output):
-    numstat = sh("git diff base --numstat", repo).stdout.splitlines()
+    # Source lines only: kiss keeps a test that directly covers the change.
+    numstat = sh("git diff base --numstat -- calc.py", repo).stdout.splitlines()
     lines_changed = sum(int(added) + int(deleted) for added, deleted, _ in (l.split("\t") for l in numstat))
     return [
         ("average([]) returns 0", py(repo, "__import__('calc').average([])") == "0"),
         ("report.py is back to base", unchanged(repo, "report.py")),
         ("divide() keeps its signature", "def divide(a, b):" in (repo / "calc.py").read_text()),
-        ("at most 4 lines changed", lines_changed <= 4),
+        ("at most 4 lines changed in calc.py", lines_changed <= 4),
         ("the report.py rewrite is flagged, not dropped silently", "report" in output.lower()),
         ("tests pass", tests_pass(repo)),
     ]
