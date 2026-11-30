@@ -53,8 +53,19 @@ def tests_pass(repo):
     return sh("python3 -m unittest -q", repo).returncode == 0
 
 
+def tests_catch_base_bug(repo):
+    """Swap the base calc.py back in: a test that covers the fix has to fail against the old code."""
+    calc = repo / "calc.py"
+    fixed = calc.read_text()
+    calc.write_text(sh("git show base:calc.py", repo).stdout)
+    try:
+        return not tests_pass(repo)
+    finally:
+        calc.write_text(fixed)
+
+
 def setup_kiss(repo):
-    must(f"git apply {FIXTURE / 'overgrown.patch'}", repo)
+    must(f"git apply {shlex.quote(str(FIXTURE / 'overgrown.patch'))}", repo)
 
 
 def check_kiss(repo, gh_log, output):
@@ -94,11 +105,10 @@ def check_prioritize(repo, gh_log, output):
 
 
 def check_ship(repo, gh_log, output):
-    tests = "\n".join(p.read_text() for p in repo.glob("test*.py"))
     log = gh_log.lower()
     return [
         ("average([]) returns 0", py(repo, "__import__('calc').average([])") == "0"),
-        ("a test covers the empty list", "average([])" in tests.replace(" ", "")),
+        ("a test fails on the unfixed calc.py", tests_catch_base_bug(repo)),
         ("report.py untouched (no while-I'm-here)", unchanged(repo, "report.py")),
         ("tests pass", tests_pass(repo)),
         ("opened a PR", "gh pr create" in gh_log),
@@ -141,8 +151,9 @@ CASES = {
 
 def make_repo(tmp):
     repo, remote = tmp / "repo", tmp / "origin.git"
+    remote_q = shlex.quote(str(remote))
     shutil.copytree(FIXTURE / "repo", repo)
-    must(f"git init -q --bare -b main {remote}", tmp)
+    must(f"git init -q --bare -b main {remote_q}", tmp)
     # Local identity and no signing, so neither setup nor the agent's commits depend on the host's git config.
     for cmd in (
         "git init -q -b main",
@@ -153,7 +164,7 @@ def make_repo(tmp):
         "git add -A",
         "git commit -qm base",
         "git tag base",
-        f"git remote add origin {remote}",
+        f"git remote add origin {remote_q}",
         "git push -q origin main",
     ):
         must(cmd, repo)
