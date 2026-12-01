@@ -43,6 +43,10 @@ find-replace. The comparisons in step 2 are where most of the value is.
    - The rate-limit reference card (throughput numbers, sourced and dated).
    - An efficient-settings section, if the table has one (which tier or generation is worth
      spending on, and why).
+   - A role-to-model section, if the table has one: lines that map a role (a reviewer tier, say)
+     to one exact model ID for scripts to read. Docs elsewhere name the role, so this is the one
+     place a model swap lands. Change an ID when its model leaves the provider's list or a newer
+     model in the same tier clearly beats it, and keep each line's format exactly as it was.
    Leave worked examples alone unless a model *name* changed. They reference the main table's
    choices by name, so tier-only changes don't touch them.
 
