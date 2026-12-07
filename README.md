@@ -53,7 +53,7 @@ Grouped by type. Each links to its `SKILL.md`.
 
 - **[project-bootstrap](skills/project-bootstrap/SKILL.md)** — Stamp a new repo's agent scaffolding: a CLAUDE.md from the house template, starter settings, and a launch.json with a free port.
 - **[worktree-enhanced](skills/worktree-enhanced/SKILL.md)** — Set up a git worktree with branch, dev-server detection, and project-specific setup.
-- **[ci-fix-with-memory](skills/ci-fix-with-memory/SKILL.md)** — Auto-invoke when CI is red. Reads handoffs and a known-issues log so the same fix isn't tried twice.
+- **[ci-fix-with-memory](skills/ci-fix-with-memory/SKILL.md)** — Auto-invoke when CI is red. Checks whether the PR caused it, and keeps a known-issues log so the same fix isn't tried twice.
 - **[skill-parity](skills/skill-parity/SKILL.md)** — Keep skills in sync across Claude Code, Codex, Antigravity, and shared `.agents/skills` paths.
 
 ### Session & communication
