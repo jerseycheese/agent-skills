@@ -2,8 +2,8 @@
 name: ci-fix-with-memory
 description: >
   Automatically invoke when CI checks fail on a PR. Do NOT wait for the user to ask; invoke as
-  soon as a CI failure is confirmed. Reads session handoffs and a known-issues log so failed fixes
-  aren't retried. Trigger on: "CI is failing", "red checks", "GitHub Actions failed", "fix CI".
+  soon as a CI failure is confirmed. Checks whether the PR caused the failure, and reads a per-repo
+  known-issues log so failed fixes aren't retried. Trigger on: "CI is failing", "red checks", "GitHub Actions failed", "fix CI".
 ---
 
 ## When to invoke (auto-trigger)
@@ -15,7 +15,7 @@ Invoke automatically whenever:
 
 Do NOT invoke for: local test failures (use `test-fix` instead), lint-only failures with an obvious single-line fix.
 
-# Self-Healing CI Pipeline with Handoff Memory
+# Self-Healing CI Pipeline with Known-Issues Memory
 
 ## When to Use This Skill
 
@@ -27,54 +27,39 @@ Use this skill when:
 
 ## Critical Setup
 
-This skill requires a `.handoff/` directory structure:
+The known-issues log lives outside the worktree, so it survives post-merge cleanup and is shared
+by every worktree and session for the repo. It is local-only (never committed):
 
 ```
-.handoff/
-├── latest.md          # Most recent session handoff
-└── known-issues.md    # Persistent log of failed approaches
+~/.agents/ci-known-issues/<repo>.md   # one file per repo, newest entry first
 ```
 
-If these don't exist, the skill will create them on first run.
+If it doesn't exist, create it now. Write the entry in Phase 3, before any fix, not at the end.
 
 ## Pipeline Steps
 
 ### Phase 1: Ingest Context (Before ANY Action)
 
-1. **Read the handoff file**
+1. **Read the known issues log**
    ```bash
-   cat .handoff/latest.md
+   cat ~/.agents/ci-known-issues/<repo>.md
    ```
 
    This contains:
-   - What was tried in the previous session
-   - What worked and what didn't
-   - Current branch state
-   - Open questions or blockers
-
-2. **Read the known issues log**
-   ```bash
-   cat .handoff/known-issues.md
-   ```
-
-   This contains:
+   - Failures seen before and whether a PR caused them
    - Approaches that have been tried and failed
-   - Specific commands or fixes that don't work
    - Patterns to avoid
    - Environmental quirks
 
-3. **Acknowledge context**
+2. **Acknowledge context**
    Present a brief summary:
    ```markdown
    ## Context Loaded
 
-   ### From Previous Session
-   [Key points from latest.md]
-
    ### Known Failed Approaches
-   [List from known-issues.md]
+   [List from the log, or "none recorded"]
 
-   ### Starting Fresh Investigation
+   ### Starting Investigation
    ```
 
 ### Phase 1b: Read the project's scripts
@@ -97,7 +82,19 @@ Before running anything, list the scripts the project defines (`scripts` in `pac
    gh run view [RUN_ID] --log-failed
    ```
 
-3. **Create TodoWrite checklist**
+3. **Triage: is this PR the cause?** Check these before touching code:
+   - Job failed in under 10 s with no steps, or the annotation says "recent account payments have
+     failed": billing. No code fix; run the checks locally and record that.
+   - Same check red on the base branch (`gh run list --branch <base> --workflow <wf> -L 3 --json
+     conclusion,headSha`): base-red (a new dependency advisory, a timeout on the base). One fix PR
+     against the base; don't patch it in this PR.
+   - A screenshot diff on a page this diff changed: an expected baseline update, adopted the
+     repo's way. A diff on a page it didn't touch, or a wait/locator timeout: rerun the failed job
+     once (`gh run rerun <id> --failed`) and log it as flaky. If it fails again, treat it as real.
+   - `Test timed out`: look for the file in the log first. A second timeout on the same file is
+     not fixed by a bigger limit.
+
+4. **Create TodoWrite checklist**
    ```
    - [ ] Fix lint failures
    - [ ] Fix TypeScript errors
@@ -110,15 +107,14 @@ Before running anything, list the scripts the project defines (`scripts` in `pac
 For each failure:
 
 1. **Check if this exact error was seen before**
-   - Search known-issues.md for error message
-   - Search latest.md for previous attempts
+   - Search the log for the error message
 
-2. **If found in known-issues.md**
+2. **If found**
    ```markdown
    Known Issue Detected
 
    Failure: [error message]
-   Previously Tried: [approach from known-issues.md]
+   Previously Tried: [approach from the log]
    Result: Failed
 
    Skipping this approach. Trying alternative: [different approach]
@@ -129,6 +125,16 @@ For each failure:
    New failure detected: [error message]
    No prior attempts recorded.
    Proceeding with standard fix approach.
+   ```
+
+4. **Write the entry now**, before any fix, with the result marked "open"
+   ```markdown
+   ## [DATE] - [Issue Category]
+
+   **Error**: [exact error message]
+   **Cause**: [this PR | base-red | flaky | billing]
+   **Attempted Fix**: [what will be tried]
+   **Result**: open
    ```
 
 ### Phase 4: Fix Failures (Priority Order)
@@ -236,57 +242,15 @@ git commit -m "fix: resolve CI failures
 git push origin [BRANCH]
 ```
 
-### Phase 7: Update Memory Files
+### Phase 7: Close the Log Entry
 
-1. **Update .handoff/latest.md**
-   ```markdown
-   # Session Handoff: [DATE]
+Set the result on each entry written in Phase 3. For a failed fix, add why:
 
-   ## PR Context
-   - PR #[NUMBER]: [TITLE]
-   - Branch: [BRANCH_NAME]
-   - Status: [CI status after fixes]
-
-   ## What Was Done
-   - [List of fixes applied]
-   - [Commands run]
-   - [Tests that passed/failed]
-
-   ## What Worked
-   - [Successful approaches]
-
-   ## What Didn't Work
-   - [Failed approaches - add to known-issues.md]
-
-   ## Current State
-   - Lint: [PASS/FAIL]
-   - Tests: [PASS/FAIL]
-   - Build: [PASS/FAIL]
-   - Type Check: [PASS/FAIL]
-
-   ## Open Questions
-   - [Any blockers or unclear issues]
-
-   ## Next Steps
-   - [What should happen next]
-   ```
-
-2. **Update .handoff/known-issues.md**
-   ```markdown
-   # Known Issues Log
-
-   ## [DATE] - [Issue Category]
-
-   **Error**: [exact error message]
-   **Attempted Fix**: [what was tried]
-   **Result**: Failed
-   **Why It Failed**: [explanation]
-   **Alternative Approach**: [what to try instead]
-
-   ---
-
-   [Previous entries...]
-   ```
+```markdown
+**Result**: Failed
+**Why It Failed**: [explanation]
+**Alternative Approach**: [what to try instead]
+```
 
 ### Phase 8: Report Status
 
@@ -296,7 +260,6 @@ Present final summary:
 ## CI Fix Pipeline Results
 
 ### Context Used
-- Loaded previous session handoff
 - Cross-referenced [N] known failed approaches
 - Avoided repeating [specific approaches]
 
@@ -312,14 +275,10 @@ Present final summary:
 - **Build**: [PASS/FAIL]
 
 ### Memory Updated
-- Updated .handoff/latest.md with session details
-- Added [N] new entries to .handoff/known-issues.md
+- Added or closed [N] entries in the known-issues log
 
 ### Next Steps
 [What user should do next]
-
-### Handoff for Next Session
-[Key context to carry forward]
 ```
 
 ## Example Known Issues Log Entry
@@ -332,7 +291,6 @@ Present final summary:
 **Result**: Failed - timeout still occurred
 **Why It Failed**: Button exists but is covered by a loading overlay during test
 **Alternative Approach**: Wait for overlay to disappear before clicking
-**Reference**: See `.handoff/latest.md` from 2025-01-15 session
 
 ---
 
@@ -347,51 +305,11 @@ Present final summary:
 ---
 ```
 
-## Example Handoff Entry
-
-```markdown
-# Session Handoff: 2025-01-15 14:30
-
-## PR Context
-- PR #89: Fix async form submission race condition
-- Branch: `fix/form-submit-timing`
-- Status: CI failing (2 of 4 checks)
-
-## What Was Done
-- Fixed lint errors in `SubmitButton.tsx` and `FormContext.tsx`
-- Attempted to fix E2E test `form-submit.spec.ts` (3 attempts, failed)
-- Updated TypeScript types for form state
-
-## What Worked
-- Lint fixes: Changed `var` to `const` manually (not auto-fix)
-- Type fixes: Added proper typing for `FormState` interface
-
-## What Didn't Work
-- E2E test still timing out on submit button click
-- Root cause: Loading overlay covers button before it becomes interactive
-- Tried: Waiting for selector (failed), adding explicit delay (failed), clicking with force (failed)
-
-## Current State
-- Lint: PASS
-- Tests: FAIL (1 test: form-submit.spec.ts)
-- Build: PASS
-- Type Check: PASS
-
-## Open Questions
-- Should we dismiss the overlay programmatically in test setup?
-- Is this a timing issue in the component or the test?
-
-## Next Steps
-- May need browser DevTools inspection to confirm overlay z-index
-- Consider checking if overlay has a data-testid we can wait on
-```
-
 ## Success Metrics
 
 Track these outcomes:
 - Number of repeat fix attempts avoided
 - Time saved by checking known-issues log first
-- How many handoffs actually helped next session
 - Patterns discovered through known-issues tracking
 
 ## Notes
