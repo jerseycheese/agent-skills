@@ -197,6 +197,16 @@
     const nodes = j?.data?.repository?.pullRequest?.reviewThreads?.nodes;
     return Array.isArray(nodes) ? nodes.filter((t) => !t.isResolved).length : null;
   }
+  // A COMMENTED or PENDING review doesn't lift an earlier request for changes; only an
+  // approval or a dismissal does. Reviews arrive oldest first.
+  function changesRequested(reviews) {
+    const latest = {};
+    for (const r of reviews || []) {
+      if (r.state === 'COMMENTED' || r.state === 'PENDING') continue;
+      latest[r.user?.login] = r.state;
+    }
+    return Object.values(latest).includes('CHANGES_REQUESTED');
+  }
   // Rolls up both CI APIs: check runs and legacy commit statuses.
   function ciRollup(checkRuns, statuses) {
     const runs = (checkRuns || []).filter((r) => r.conclusion !== 'skipped');
@@ -250,13 +260,11 @@
         gh(`${base}/pulls/${n}/reviews?per_page=100`),
         unresolvedThreads(owner, name, n),
       ]);
-      const latest = {};
-      for (const r of reviews) latest[r.user?.login] = r.state;
       prs[n] = {
         number: n, url: pr.html_url, merged: pr.merged, state: pr.state,
         conflict: pr.mergeable_state === 'dirty', updatedAt: pr.updated_at,
         ci: ciRollup(checks.check_runs, combined.statuses),
-        changesRequested: Object.values(latest).includes('CHANGES_REQUESTED'),
+        changesRequested: changesRequested(reviews),
         unresolved,
       };
     }));
@@ -299,10 +307,12 @@
           col = 'waiting';
           cardFlags.push(['bad', 'PR closed without merging']);
         } else {
-          const healthy = pr.ci === 'green' && !pr.conflict && !pr.changesRequested && !(pr.unresolved > 0);
+          // With a token, an unknown thread count means the query failed, so don't call it healthy.
+          const threadsFailed = pr.unresolved == null && cfg.token && !cfg.demo;
+          const healthy = pr.ci === 'green' && !pr.conflict && !pr.changesRequested && !(pr.unresolved > 0) && !threadsFailed;
           col = b.status === 'in-review' && healthy ? 'in-review' : 'pr-open';
-          if (b.status === 'in-review' && pr.unresolved == null && !cfg.token && !cfg.demo) {
-            cardFlags.push(['warn', 'add a token to check open threads']);
+          if (b.status === 'in-review' && pr.unresolved == null && !cfg.demo) {
+            cardFlags.push(['warn', cfg.token ? "can't count open threads, check the token" : 'add a token to check open threads']);
           }
         }
       }
@@ -396,7 +406,7 @@
     const iso = (h) => new Date(now - h * 36e5).toISOString();
     return {
       repo: 'example/app',
-      milestone: { title: 'v2.3', url: '#', open: 7, closed: 5 },
+      milestone: { title: 'v2.3', url: '#', open: 8, closed: 5 },
       tracker: { number: 101, url: '#' },
       stateError: null,
       state: {
@@ -409,6 +419,7 @@
           { slug: 'parser-cleanup', wave: 1, issues: [86], seat: 'Antigravity / Flash', where: 'local', briefs: 1, status: 'dispatched', dispatchedAt: iso(9) },
           { slug: 'image-fallbacks', wave: 1, issues: [87], seat: 'Codex / Sol', where: 'local', briefs: 1, status: 'dispatched', dispatchedAt: iso(1.5) },
           { slug: 'old-attempt', wave: 1, issues: [91], seat: 'Antigravity / Flash', where: 'local', briefs: 1, status: 'pr-open', pr: 205 },
+          { slug: 'save-slots', wave: 1, issues: [92], seat: 'Claude / Sonnet', where: 'local', briefs: 1, status: 'in-review', pr: 206 },
           { slug: 'tour-migration', wave: 2, issues: [89, 90], seat: 'Claude / Opus', where: 'cloud', briefs: 1, status: 'waiting' },
         ],
       },
@@ -416,6 +427,11 @@
         201: { number: 201, url: '#', merged: true, state: 'closed', conflict: false, updatedAt: iso(20), ci: 'green', changesRequested: false, unresolved: 0 },
         202: { number: 202, url: '#', merged: false, state: 'open', conflict: false, updatedAt: iso(2), ci: 'green', changesRequested: false, unresolved: 0 },
         205: { number: 205, url: '#', merged: false, state: 'closed', conflict: false, updatedAt: iso(5), ci: 'green', changesRequested: false, unresolved: 0 },
+        206: { number: 206, url: '#', merged: false, state: 'open', conflict: false, updatedAt: iso(1), ci: 'green', unresolved: 0,
+          changesRequested: changesRequested([
+            { user: { login: 'reviewer' }, state: 'CHANGES_REQUESTED' },
+            { user: { login: 'reviewer' }, state: 'COMMENTED' },
+          ]) },
         203: { number: 203, url: '#', merged: false, state: 'open', conflict: false, updatedAt: iso(0.6), ci: 'red', changesRequested: false, unresolved: 2 },
       },
       issueStates: { 81: 'closed', 82: 'open' },
