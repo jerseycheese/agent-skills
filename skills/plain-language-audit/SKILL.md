@@ -26,7 +26,7 @@ Per the user's git workflow: `git fetch && git status`, confirm the right base b
 
 Check for an existing audit-memory file (`docs/audit-memory.md` or `.audit-memory.md` — the same file `code-health-audit` uses, just a different section). It records what was already flagged and declined; don't re-surface rejected findings. Create the file at the end if it doesn't exist.
 
-## The four lenses
+## The lenses
 
 ### 1. Jargon / plain language
 
@@ -67,14 +67,14 @@ Semantic read pass — no reliable grep for "says less in more words." Measure a
 
 ### 4. UI copy: facts first, then form
 
-Only for user-facing strings. Before rewriting one, read the code that shows it and write down what is true: the condition that triggers it, what happened, every number, range, cost and limit, and the action that fixes it. A string that is wrong is worse than a clumsy one, and a rewrite done without the code tends to copy the old string's mistakes or invent a cause.
+An extra pass on user-facing strings, on top of lenses 1-3. Like all UI copy findings, everything here is a proposal for the judgment-call bucket, never an auto-fix. Before proposing a rewrite, read the code that shows it and write down what is true: the condition that triggers it, what happened, every number, range, cost and limit, and the action that fixes it. A string that is wrong is worse than a clumsy one, and a rewrite done without the code tends to copy the old string's mistakes or invent a cause. If you can't find or trace the code behind a string (it's outside the confirmed scope, or built at runtime), flag the string as unverified and propose no rewording.
 
 - **Errors, dialogs and empty states:** say what happened in the reader's terms, then the one thing to do next. Name the real cause only when the code knows it. Put an irreversible consequence in the text, including anything else it deletes.
 - **Game and story text:** keep the voice. Fix it when a number, range, condition or consequence is missing or wrong, not because it has flavor.
-- **Marketing pages:** check every claim against the code (privacy, cost, where data goes) before touching the wording.
+- **Marketing pages:** flag any claim the code contradicts (privacy, cost, where data goes) as a finding of its own. Don't quietly reword a false claim into a different one.
 - Don't vary terms for style. One name for one thing, matched to the rest of the UI and any glossary.
 
-When it's unclear which wording the owner prefers, show two or three versions side by side, unlabeled, and let them pick. Taste on interface text varies by product, and the owner's picks beat any rule here.
+When it's unclear which wording the user prefers, list two or three options for that string in the judgment-call entry and let them pick; in an interactive run, showing them without saying which is the current text gives a fairer pick. Taste on interface text varies by product, and the user's picks beat any rule here. On a scheduled run, list the options in the findings issue.
 
 ## Categorize and act
 
