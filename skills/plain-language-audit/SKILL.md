@@ -16,7 +16,7 @@ This is the prose counterpart to `doc-rot` (which fixes docs that are *wrong*) a
 
 **Developer-facing text** (comments, docstrings, internal docs, PR/issue prose) gets the full treatment: plain language, AI-tell removal, tightening, and — where genuinely a rewrite rather than a mechanical swap — the user's own writing style (apply their style skill or config if they have one).
 
-**User-facing UI copy** (button labels, error messages, empty states, in-app strings) gets plain language, AI-tell removal, and tightening only — never the developer-voice rewrite. It's a different audience with its own conventions (see the `design:ux-copy` skill if one's installed); don't impose "sounds like Jack" on a "Forgot password?" link. UI copy findings always go in the judgment-call bucket below, never auto-fixed.
+**User-facing UI copy** (button labels, error messages, empty states, in-app strings) gets plain language, AI-tell removal, and tightening only — never the developer-voice rewrite. It's a different audience with its own conventions (see the `design:ux-copy` skill if one's installed, and lens 4 below); don't impose the developer's own voice on a "Forgot password?" link. UI copy findings always go in the judgment-call bucket below, never auto-fixed.
 
 **This skill is for auditing text that already lives in a repo.** If the actual ask is "make this pasted paragraph more concise" or "tighten my last reply" with no file/repo target, that's a direct edit to the text in front of you — just do it. Don't run git pre-flight, don't create or touch an audit-memory file, don't treat a standalone rewrite request as a repo sweep.
 
@@ -26,7 +26,7 @@ Per the user's git workflow: `git fetch && git status`, confirm the right base b
 
 Check for an existing audit-memory file (`docs/audit-memory.md` or `.audit-memory.md` — the same file `code-health-audit` uses, just a different section). It records what was already flagged and declined; don't re-surface rejected findings. Create the file at the end if it doesn't exist.
 
-## The three lenses
+## The four lenses
 
 ### 1. Jargon / plain language
 
@@ -64,6 +64,17 @@ Canon, in priority order:
 ### 3. Verbosity
 
 Semantic read pass — no reliable grep for "says less in more words." Measure against the project's or user's length guidance where it exists (per-artifact word/paragraph targets); otherwise look for redundant qualifier stacking, filler ("in order to," "it's important to note that," "due to the fact that"), and sentences that could lose a third of their words without losing meaning.
+
+### 4. UI copy: facts first, then form
+
+Only for user-facing strings. Before rewriting one, read the code that shows it and write down what is true: the condition that triggers it, what happened, every number, range, cost and limit, and the action that fixes it. A string that is wrong is worse than a clumsy one, and a rewrite done without the code tends to copy the old string's mistakes or invent a cause.
+
+- **Errors, dialogs and empty states:** say what happened in the reader's terms, then the one thing to do next. Name the real cause only when the code knows it. Put an irreversible consequence in the text, including anything else it deletes.
+- **Game and story text:** keep the voice. Fix it when a number, range, condition or consequence is missing or wrong, not because it has flavor.
+- **Marketing pages:** check every claim against the code (privacy, cost, where data goes) before touching the wording.
+- Don't vary terms for style. One name for one thing, matched to the rest of the UI and any glossary.
+
+When it's unclear which wording the owner prefers, show two or three versions side by side, unlabeled, and let them pick. Taste on interface text varies by product, and the owner's picks beat any rule here.
 
 ## Categorize and act
 
