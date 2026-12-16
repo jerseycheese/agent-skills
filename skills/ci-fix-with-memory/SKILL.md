@@ -87,7 +87,9 @@ Before running anything, list the scripts the project defines (`scripts` in `pac
      failed": billing. No code fix; run the checks locally and record that.
    - Same check red on the base branch (`gh run list --branch <base> --workflow <wf> -L 3 --json
      conclusion,headSha`): base-red (a new dependency advisory, a timeout on the base). One fix PR
-     against the base; don't patch it in this PR.
+     against the base; don't patch it in this PR. If that fix PR isn't opened in this run, file an
+     issue for it now (search for an open one first) and put its URL on the log entry's `Tracked`
+     line. A deferred fix with no issue is a note nobody picks up.
    - A screenshot diff on a page this diff changed: an expected baseline update, adopted the
      repo's way. A diff on a page it didn't touch, or a wait/locator timeout: rerun the failed job
      once (`gh run rerun <id> --failed`) and log it as flaky. If it fails again, treat it as real.
@@ -134,6 +136,7 @@ For each failure:
    **Error**: [exact error message]
    **Cause**: [this PR | base-red | flaky | billing]
    **Attempted Fix**: [what will be tried]
+   **Tracked**: [issue or PR URL, required for a deferred base-red fix]
    **Result**: open
    ```
 
