@@ -134,9 +134,9 @@ Want me to <merge X / archive these N sessions / commit the stranded work in Y>?
 
 ### Refresh project home pages
 
-If the user's agent instructions or the root's index name a project home page tool (a script that
-rebuilds one page per project from its git, GitHub and local state), run it after the report and
-republish each built page to the artifact URL it names, as is. Put any page that failed on the
+If the user's agent instructions or the root's index name a project home page or status page tool (a
+script that rebuilds one page, or one page per project, from its git, GitHub and local state), run
+it after the report and republish each built page to the artifact URL it names, as is. Put any page that failed on the
 Skipped line. With no such tool, skip this silently.
 
 ## 5. If the user picks archiving
