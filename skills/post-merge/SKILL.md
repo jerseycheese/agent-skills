@@ -167,17 +167,18 @@ Next: #[NUMBER] — [title]
 
 Keep it tight. The goal is a quick decision, not a planning session.
 
-### 5. Update the project's home page, if it has one
+### 5. Refresh the status page, if there is one
 
 If the user's agent instructions or the projects root's index name a project home page or status page
-tool, refresh it now that the merge and the issue updates have landed:
+tool, refresh it now that the merge and the issue updates have landed. Use case 1 if the tool builds
+its page from live sources. Use case 2 only if it does not and keeps a per-repo next-step field.
 
-1. If the tool builds the page from live sources (git, GitHub, local state), run its build and
-   republish the output to the artifact URL it names. Type nothing into the page by hand.
-2. If the tool keeps a per-repo config with a next-step field, set that field to the recommended
-   issue instead: its number, one or two plain sentences on what to do and why, the first command
+1. The tool builds the page from live sources (git, GitHub, local state): run its build and
+   republish the output to wherever the tool says it publishes. Type nothing into the page by hand.
+2. The tool keeps a per-repo config with a next-step field: set that field to the recommended
+   issue. Give its number, one or two plain sentences on what to do and why, the first command
    to run if there's an obvious one, and where it came from (`post-merge, <date>`). Then run the
    tool's refresh for this repo and republish the built page.
 
-Skip this silently when there's no tool, or no config for the repo where step 2 applies. A failed
-refresh is one line in the report, not a reason to stop.
+Skip this silently when no tool is named, or when the tool is the case 2 kind and has no config
+for this repo. A failed refresh is one line in the report, not a reason to stop.
