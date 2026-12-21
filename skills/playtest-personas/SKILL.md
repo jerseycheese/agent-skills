@@ -43,7 +43,7 @@ A card describes a player, never a test. "Taps the first card every time" is a c
 
 ### Archetypes
 
-`archetypes/` holds generic cards for player types that most games need: skimmer, careful newcomer, button masher, min-maxer, tinkerer, returning player, edge poker, and low vision, keyboard first. Each one ends with a "Specialize" line. To use one, copy it into the adapter's `personas/` folder and fill in that game's own words, controls and budget. Write a new card from scratch only for a player type the archetypes don't cover, and add it here once a second game needs it too.
+`archetypes/` holds generic cards for player types that most games need: skimmer, careful newcomer, button masher, min-maxer, exploiter, tinkerer, returning player, edge poker, and low vision, keyboard first. Each one ends with a "Specialize" line. To use one, copy it into the adapter's `personas/` folder and fill in that game's own words, controls and budget. Write a new card from scratch only for a player type the archetypes don't cover, and add it here once a second game needs it too.
 
 ## Surfaces that need more care
 
