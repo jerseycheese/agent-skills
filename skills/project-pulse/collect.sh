@@ -53,6 +53,12 @@ for gitdir in "$root"/*/.git "$root"/*/*/.git; do
     fi
   else
     echo "base: none (no origin/develop, origin/HEAD, main or master)"
+    # A local-only repo has no origin, so judge activity from its own HEAD.
+    if g rev-parse -q --verify HEAD >/dev/null; then
+      echo "local HEAD: $(g log -1 --format='%cs %s' HEAD)"
+      echo "commits last 7d (local): $(g rev-list --count --since=7.days HEAD)"
+      echo "dirty files: $(g status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+    fi
   fi
 
   # Worktrees with uncommitted files or commits not on the base branch. Clean ones are only counted.
