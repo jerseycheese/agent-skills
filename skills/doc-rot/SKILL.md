@@ -2,13 +2,16 @@
 name: doc-rot
 description: >
   Finds stale docs, comments, docstrings, and commented-out code, checks each against the actual
-  code, then fixes or removes it. Auto-fixes the clear rot and surfaces judgment calls. Trigger
-  on: "find stale docs", "doc rot", "are the docs current", "fix the README".
+  code, then fixes or removes it. Also removes comments that only restate the code, cite issue
+  numbers, or pad a one-liner with JSDoc. Trigger on: "find stale docs", "doc rot", "are the docs
+  current", "fix the README", "too many comments", "strip redundant JSDoc".
 ---
 
 # Doc Rot
 
 Documentation lies as the code moves on. This skill finds the lies and fixes them — across `*.md` files, inline comments, docstrings, and commented-out code. It's the docs counterpart to `dead-code-cleanup`, and it enforces the comment hygiene rules in the user's CLAUDE.md ("explain WHY not WHAT"; "one canon version per file"; "update existing docs, don't proactively create new ones").
+
+**Too many comments?** When the request is about comments that are accurate but add nothing (they restate the code, cite issue numbers, or narrate refactors), follow [references/comment-sweep.md](references/comment-sweep.md) instead of the flow below. Its three tiers say what to cut without asking, what to propose, and what never to touch.
 
 For a broader sweep of dead variables, functions, files, or tests (not just docs and comments), use `dead-code-cleanup` instead.
 
@@ -30,7 +33,7 @@ Per the user's git workflow: `git fetch && git status`, confirm you're on the ri
 ### Comments & docstrings
 - **Contradicts the code below it** — the comment says one thing, the code does another. Highest-value find; almost always a real bug-in-waiting.
 - **Docstring drift** — `@param`/`@returns`/documented args that don't match the actual signature.
-- **Anti-pattern comments** (per CLAUDE.md): archaeological ("Extracted from X to reduce complexity"), motion-tracking ("Moved from Y on DATE"), obvious ("increment counter" above `counter += 1`).
+- **Comments that add nothing** — archaeological ("Extracted from X to reduce complexity"), motion-tracking ("Moved from Y on DATE"), obvious ("increment counter" above `counter += 1`). A few in passing are fine to handle here, by the tiers in `references/comment-sweep.md`. If there are many, run that sweep on its own.
 - **Stale TODO/FIXME** — referencing a closed issue or a condition that's already resolved.
 
 ### Commented-out code
@@ -69,12 +72,13 @@ This is where most false positives die — mirror the verify-before-acting disci
 
 **High confidence — auto-fix:**
 - Commented-out code (delete).
-- Archaeological / motion-tracking / obvious comments (delete).
+- Comments that only restate the code (delete).
 - Broken internal links / references to files that definitively don't exist (fix the path, or remove the line if the target is truly gone).
 - Docstring signature mismatches where the correct value is unambiguous (update to match).
 
 **Judgment calls — propose and confirm:**
 - Rewriting vs deleting a whole doc section or file.
+- Archaeological and motion-tracking comments. Most can go, but some history is a live constraint, so rewrite those in present tense.
 - Deciding which of two duplicate docs is canon.
 - A comment that contradicts the code — surface it; the fix might be the *code*, not the comment (don't silently "fix" the doc over a real bug).
 - Anything where the right answer is "the feature changed and the prose needs rethinking," not a mechanical swap.
@@ -86,7 +90,7 @@ Present judgment calls as a triaged list with `file:line`, what's wrong, and the
 - After edits: re-run the link check; if the project builds its docs, build them; run lint if comments were touched.
 - Focused commits by type, in the user's writing style (apply their style skill or config if they have one):
   - `docs: fix stale paths and dead links in README`
-  - `docs: drop archaeological comments and commented-out code`
+  - `docs: drop commented-out code and comments that restate it`
   - `docs: correct docstring drift in <module>`
 - A comment that contradicts the code and turned out to be a real bug isn't a docs fix — flag it separately so it doesn't get buried in a docs commit.
 

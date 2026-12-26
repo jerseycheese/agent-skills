@@ -278,5 +278,5 @@ information and recommendations.
 
 - **Cross-cuts** any skill that makes technical claims or recommendations.
 - **Pairs with** `kiss` (don't overcomplicate the evidence presentation itself) and
-  `code-health-audit` / `pr-review-fix-pipeline` (findings need evidence before they're asserted).
+  `code-health-audit` (findings need evidence before they're asserted).
 - **Standalone use:** invoke explicitly to audit a previous AI response for unsubstantiated claims.

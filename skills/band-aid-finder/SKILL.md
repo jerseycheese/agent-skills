@@ -107,8 +107,8 @@ remains) / **Deliberate mitigation** (symptom-level but a defensible, documented
   band-aid-finder argues against a fix so simple it only hides the symptom.
 - **Pairs with** `evidence-check` — "the root cause is X" is a claim; confirm it by reproducing or
   reading the code path, don't assert it from a guess.
-- **Guards** `test-fix` and `pr-review-fix-pipeline` — a fix that silences a symptom (or a test)
-  rather than the defect is exactly what those pipelines should not ship; run this lens on their
-  proposed fixes.
+- **Guards** `test-fix` and `ci-fix-with-memory` — a fix that silences a symptom (or a test)
+  rather than the defect is exactly what they should not ship; run this lens on their proposed
+  fixes.
 - **Complements** `code-health-audit` — the audit sweeps for accumulated cruft; this skill judges
   whether a specific fix reaches its cause.

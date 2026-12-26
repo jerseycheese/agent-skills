@@ -2,8 +2,9 @@
 name: visual-crawl
 description: >
   Crawls the running app at random breakpoints, screenshots visual issues, checks design token
-  consistency, and tests interactive elements. Each run covers different ground. Trigger on:
-  "visual QA", "crawl the site for issues", "responsive check", "look for visual bugs".
+  consistency, and tests interactive elements. Can file the findings as GitHub issues with
+  screenshots and open fix PRs for mechanical ones. Trigger on: "visual QA", "crawl the site for
+  issues", "responsive check", "look for visual bugs", "crawl and file issues", "nightly visual QA".
 ---
 
 # Visual Crawl
@@ -606,6 +607,10 @@ Component: [list with component name + context]
 - **Major**: Layout breaks at specific breakpoints, design token violations (hardcoded colors/fonts), empty containers where content expected, accessibility failures, interactive-state contrast failures (e.g. hover/focus text becoming unreadable against its own background)
 - **Minor**: Spacing inconsistencies, minor alignment issues, cosmetic polish items
 - **Observation**: Not a bug — patterns worth noting, areas that could use attention
+
+## Filing and fixing
+
+The crawl stops at the report by default. If the user asked for issues or fix PRs, or this is an unattended run set up to file them, continue with [references/file-and-fix.md](references/file-and-fix.md).
 
 ## Randomization Contract
 

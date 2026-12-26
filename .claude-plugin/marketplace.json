@@ -7,7 +7,7 @@
     {
       "name": "workflow-skills",
       "source": "./",
-      "description": "Issue triage, TDD, CI fix-with-memory, design-system guard, PR review, dead-code and doc-rot cleanup, comment and test reaping, code-health and visual-QA audits, evidence-checked claims, worktree setup, project bootstrap, cross-provider skill parity, and session wrap-up skills.",
+      "description": "Issue triage, TDD, CI fix-with-memory, design-system guard, dead-code, doc-rot and comment cleanup, test reaping, code-health and visual-QA audits, evidence-checked claims, project bootstrap, cross-provider skill parity, and session wrap-up skills.",
       "strict": false,
       "keywords": [
         "workflow",
@@ -27,7 +27,6 @@
         "./skills/browser-debugger-cli",
         "./skills/ci-fix-with-memory",
         "./skills/code-health-audit",
-        "./skills/comment-reaper",
         "./skills/cyoa",
         "./skills/data-safety",
         "./skills/dead-code-cleanup",
@@ -43,7 +42,6 @@
         "./skills/plain-language-audit",
         "./skills/playtest-personas",
         "./skills/post-merge",
-        "./skills/pr-review-fix-pipeline",
         "./skills/prioritize-issues",
         "./skills/project-bootstrap",
         "./skills/project-pulse",
@@ -57,8 +55,6 @@
         "./skills/test-workflow",
         "./skills/update-routing",
         "./skills/visual-crawl",
-        "./skills/visual-qa-pipeline",
-        "./skills/worktree-enhanced",
         "./skills/wrap-it-up"
       ]
     }

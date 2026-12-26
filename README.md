@@ -23,7 +23,6 @@ Grouped by type. Each links to its `SKILL.md`.
 - **[abstraction-finder](skills/abstraction-finder/SKILL.md)** — Scan a codebase or area for recurring patterns that could be extracted into shared, general-purpose code. Proposes the smallest form per cluster with the call sites it replaces; enforces the rule of three. The DRY counterweight to KISS.
 - **[band-aid-finder](skills/band-aid-finder/SKILL.md)** — Scan a change or area for fixes that suppress a symptom instead of resolving the cause; trace the root cause and propose the real fix. Allows deliberate, documented mitigations. The counterweight to KISS on the other axis.
 - **[code-health-audit](skills/code-health-audit/SKILL.md)** — The "embarrassing code" / overengineering sweep. Turns vague tech-debt into a short list of measurable, validated simplifications to ship.
-- **[pr-review-fix-pipeline](skills/pr-review-fix-pipeline/SKILL.md)** — Review a PR and apply fixes for the non-controversial issues in one pass.
 - **[evidence-check](skills/evidence-check/SKILL.md)** — Honesty gate for AI claims. Classifies each claim by evidence tier (verified / confirmed / inferred / unverified) and blocks guesses from being stated as fact. State claims default to unverified until a file's been read or a command run.
 - **[data-safety](skills/data-safety/SKILL.md)** — Audit whether an app can lose or corrupt its data, and prove that a restore really works: in place, interrupted, on a full disk, from two tabs. Works on scratch copies only.
 - **[exposure](skills/exposure/SKILL.md)** — Check public repos for secrets, names and private facts across full history, pull request refs, issues, images and live sites. Ships `scan.py`, which never prints a matched value. Reports in chat only.
@@ -38,25 +37,22 @@ Grouped by type. Each links to its `SKILL.md`.
 ### Cleanup — code, comments, docs, prose
 
 - **[dead-code-cleanup](skills/dead-code-cleanup/SKILL.md)** — Find and remove orphaned code, files, and tests in any stack after verifying nothing uses them.
-- **[comment-reaper](skills/comment-reaper/SKILL.md)** — Remove unnecessary comments — the ones that restate the code — after reading the code under each to confirm it's redundant, not load-bearing.
-- **[doc-rot](skills/doc-rot/SKILL.md)** — Sniff out stale docs, comments, docstrings, and commented-out code. Grounds every staleness call against the actual code, auto-fixes the safe rot, surfaces judgment calls.
+- **[doc-rot](skills/doc-rot/SKILL.md)** — Sniff out stale docs, comments, docstrings, and commented-out code. Grounds every staleness call against the actual code, auto-fixes the safe rot, surfaces judgment calls. Also sweeps comments that are accurate but add nothing, after reading the code under each one.
 - **[plain-language-audit](skills/plain-language-audit/SKILL.md)** — Sweep comments, docs, and UI copy for jargon, AI writing tells, and verbosity. Auto-fixes the unambiguous stuff, surfaces judgment calls.
 
 ### Frontend & visual
 
 - **[ds-guard](skills/ds-guard/SKILL.md)** — Audit styling changes against the project's design tokens and showcase. Flags hardcoded values, Tailwind utilities, and off-system tokens.
-- **[visual-crawl](skills/visual-crawl/SKILL.md)** — Crawl the running app at random breakpoints, screenshot regressions, check token consistency.
+- **[visual-crawl](skills/visual-crawl/SKILL.md)** — Crawl the running app at random breakpoints, screenshot regressions, check token consistency. Can file the findings as GitHub issues with screenshots and open fix PRs for mechanical token violations.
 - **[playtest-personas](skills/playtest-personas/SKILL.md)** — Play a game as blind personas: a fresh subagent per persona reads only the manual and a persona card, plays through the real UI, and reports bugs, confusion, drag and delight. Needs a small per-game adapter.
 - **[first-ten-minutes](skills/first-ten-minutes/SKILL.md)** — Audit what a new user hits first in a running app or game: lost work, dead ends, false instructions, failures that stick. Reproduces and tries to disprove every finding before filing it. One subagent per product.
 - **[promises](skills/promises/SKILL.md)** — Check that a product does what its manual, README and on-screen text say, by testing the claims in the running product and breaking the behavior to see if a test notices.
-- **[visual-qa-pipeline](skills/visual-qa-pipeline/SKILL.md)** — Take a visual crawl all the way to shipped work: triage findings, file Major+ as GitHub issues with screenshots, batch the small stuff, and open fix PRs for mechanical token violations. Schedulable.
 - **[browser-debugger-cli](skills/browser-debugger-cli/SKILL.md)** — Inspect live pages via the Chrome DevTools Protocol through the `bdg` CLI. Token-efficient alternative to a full page snapshot.
 - **[github-screenshot](skills/github-screenshot/SKILL.md)** — Generate GitHub image markdown that renders in private repos (SHA-pinned github.com `?raw=true` links).
 
 ### Dev environment, CI & setup
 
 - **[project-bootstrap](skills/project-bootstrap/SKILL.md)** — Stamp a new repo's agent scaffolding: a CLAUDE.md from the house template, starter settings, and a launch.json with a free port.
-- **[worktree-enhanced](skills/worktree-enhanced/SKILL.md)** — Set up a git worktree with branch, dev-server detection, and project-specific setup.
 - **[ci-fix-with-memory](skills/ci-fix-with-memory/SKILL.md)** — Auto-invoke when CI is red. Checks whether the PR caused it, and keeps a known-issues log so the same fix isn't tried twice.
 - **[skill-parity](skills/skill-parity/SKILL.md)** — Keep skills in sync across Claude Code, Codex, Antigravity, and shared `.agents/skills` paths.
 

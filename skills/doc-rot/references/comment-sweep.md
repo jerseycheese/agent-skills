@@ -1,26 +1,16 @@
----
-name: comment-reaper
-description: >
-  Finds and removes comments that add nothing: ones that restate the code, cite issue numbers,
-  narrate refactor history, or pad a one-liner with JSDoc. Keeps the WHY comments. Trigger on:
-  "reap comments", "remove unnecessary comments", "too many comments", "comment audit", "strip redundant JSDoc".
----
+# Comment sweep
 
-# Comment Reaper
+Use this when the job is comments that are accurate and still worthless, as opposed to comments that are wrong.
 
-Most comment cleanup fails one of two ways: it deletes a comment that was carrying a constraint nobody could reconstruct, or it stops at commented-out code and calls the job done. This skill exists because the second failure is the common one in a well-kept repo. The obvious rot is already gone; what remains is comments that are *technically accurate and still worthless*.
+Comment cleanup usually fails one of two ways: it deletes a comment that carried a constraint nobody could reconstruct, or it stops at commented-out code and calls the job done.
 
-The rule this enforces is in the user's CLAUDE.md under "Code hygiene: comments & naming": explain WHY, not WHAT. That file names issue/PR citations as "the single most common violation of this section," and until this skill existed nothing looked for them.
+**A comment isn't removable because it looks obvious. It's removable because the code already says it.** Read the code under the comment before cutting.
 
-The core discipline, inherited from `doc-rot`: **a comment is not reapable because it looks obvious. It is reapable because the code already says it.** Those differ. Read the code under the comment before cutting.
+Keep to this job:
 
-## Sibling skills, so you don't do their job
-
-- `doc-rot` fixes comments that **contradict** the code. If the comment is wrong, that's rot, not bloat - hand it over.
-- `plain-language-audit` fixes comments that are **hard to read**. Jargon and verbosity are quality problems; this skill is an existence problem.
-- `dead-code-cleanup` removes the code itself. If the function is dead, reap the function, not its docblock.
-
-A comment can qualify for two skills at once. When it does, deletion wins: don't spend a rewrite on a comment that shouldn't exist.
+- A comment that contradicts the code is rot. Handle it with the main `doc-rot` flow, since the code may be the part that's wrong.
+- A comment that's hard to read belongs to `plain-language-audit`. If it shouldn't exist at all, delete it and skip the rewrite.
+- If the function itself is dead, use `dead-code-cleanup` on the function.
 
 ## Pre-flight
 
@@ -84,7 +74,7 @@ Present these as a single triaged list with `file:line`, the current text, and t
 - **Issue numbers that anchor a regression test's reason for existing.** `Regression test for #1206: markSessionEnded used to call eval(require(...))` is not a citation violation. The number *is* the information; without it the test looks arbitrary and the next person deletes it. This is the single most important carve-out in the skill.
 - **Field-level JSDoc on type and interface definitions.** In a repo without a separate data-model spec, these *are* the spec, and IDE hover consumes them. Density there is a feature.
 - **The CLAUDE.md "do write" list**: design rationale, `SECURITY:` markers, performance constraints, external-API quirks, and actionable `TODO(#N)` comments that carry a ticket and a consequence.
-- **Any comment whose WHY you cannot reconstruct from the code.** Straight from `doc-rot`, and it's the backstop for everything above. When in doubt, keep. An unnecessary comment costs a few seconds of reading. A deleted constraint costs an outage.
+- **Any comment whose WHY you cannot reconstruct from the code.** This is the backstop for everything above. When in doubt, keep. An unnecessary comment costs a few seconds of reading. A deleted constraint costs an outage.
 
 ## Verify
 
