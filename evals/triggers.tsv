@@ -98,3 +98,9 @@ playtest-personas	who would quit this game in the first five minutes and why
 playtest-personas	play the game as a brand new player who never reads the manual
 -playtest-personas	crawl the site for visual bugs at different breakpoints
 -visual-crawl	run the personas against this build before I sit down to playtest
+first-ten-minutes	run the first ten minutes audit on all my apps
+first-ten-minutes	where do new users get stuck or lose work
+first-ten-minutes	audit the onboarding and file what you can prove
+-first-ten-minutes	play the game as a brand new player who never reads the manual
+-first-ten-minutes	crawl the site for visual bugs at different breakpoints
+-playtest-personas	audit the onboarding and file what you can prove
