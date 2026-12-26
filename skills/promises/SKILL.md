@@ -22,7 +22,7 @@ Every manual line, tooltip and button label is a promise. Find the few that are 
 
 ## 2. Set up a safe copy
 
-For each target, make a detached scratch worktree with its own dependencies and a port nothing else uses. Isolate saved data before the first launch: a fresh browser profile, or a throwaway home folder that you've proved the app uses. Make an evidence folder outside the repo.
+For each target, make a detached scratch worktree with its own dependencies and a port nothing else uses. Isolate saved data before the first launch: a fresh browser profile, or a throwaway home folder that you've proved the app uses. Make an evidence folder outside the repo, and not in a temp folder: a restart empties those, and the scripts go with it.
 
 ## 3. Send one tester per target
 
@@ -72,5 +72,5 @@ Remove each worktree as soon as its target is done. Stop only the processes you 
 
 - **Test the behavior, not the code that seems to do it.**
 - **Measure numbers.** For anything random, use enough runs to tell the claim from luck, and give the count.
-- **A test that can't fail guards nothing.** Break the behavior in the scratch copy and run it.
+- **A test that can't fail guards nothing.** Break the behavior in the scratch copy and run it. Run the full suite before you call a promise unguarded, because the test may live somewhere you didn't look.
 - **No paid calls and no real keys.** Mute audio at launch, and never change the system volume.

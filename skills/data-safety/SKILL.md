@@ -17,6 +17,7 @@ It never changes product code or live data. It ends with issues and a report.
 
 - **Targets.** Use what the user named. With nothing named, use the repo you're in. Put data that can't be rebuilt first.
 - **What's about to change.** Ask what protects the data today, and whether that's going away. An app that replaces another one is safe only until the old one is switched off.
+- **What's deliberate.** Some people keep every copy on one machine on purpose. If their notes don't say, ask once before you call it a finding, and write the answer down where the next audit will see it.
 - **Base.** `git fetch`, then audit the tip of the integration branch. Note the commit.
 - **Known items.** Find open and closed issues and earlier audit reports. Testers need those paths.
 
@@ -26,7 +27,7 @@ It never changes product code or live data. It ends with issues and a report.
 2. Point the app at a scratch data folder. Prove that it uses it before the first write.
 3. List the live files with sizes and times. Compare at the end.
 4. Copy a live database with its own backup command, not `cp`, which misses recent writes.
-5. Keep copies of real data out of the evidence folder, and delete them as soon as the check is done.
+5. Make an evidence folder outside the repo, and not in a temp folder: a restart empties those. Keep copies of real data out of it, and delete them as soon as the check is done.
 6. Check disk space and machine load. Run fewer targets at once when either is tight.
 
 ## 3. Send one tester per target
@@ -58,7 +59,7 @@ Drop what fails. Label what you couldn't reproduce as a guess, and don't file it
 - One issue per cause, with the repo's own template and labels. Say what is lost and when, then steps from a clean state, what you saw, the cause as `file:line`, and how to tell it's fixed. Ask for a test that restores.
 - **Tell the user in chat and file nothing** when a finding exposes private data, or the repo has no remote.
 - In a public repo, leave out private projects, local paths and personal details.
-- Where to keep a second copy is the user's decision. Give one recommendation.
+- Where to keep a second copy, or whether to have one, is the user's decision. Don't put it in an issue until they've made it.
 
 ## 6. Clean up
 
