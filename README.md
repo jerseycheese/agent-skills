@@ -25,6 +25,8 @@ Grouped by type. Each links to its `SKILL.md`.
 - **[code-health-audit](skills/code-health-audit/SKILL.md)** — The "embarrassing code" / overengineering sweep. Turns vague tech-debt into a short list of measurable, validated simplifications to ship.
 - **[pr-review-fix-pipeline](skills/pr-review-fix-pipeline/SKILL.md)** — Review a PR and apply fixes for the non-controversial issues in one pass.
 - **[evidence-check](skills/evidence-check/SKILL.md)** — Honesty gate for AI claims. Classifies each claim by evidence tier (verified / confirmed / inferred / unverified) and blocks guesses from being stated as fact. State claims default to unverified until a file's been read or a command run.
+- **[data-safety](skills/data-safety/SKILL.md)** — Audit whether an app can lose or corrupt its data, and prove that a restore really works: in place, interrupted, on a full disk, from two tabs. Works on scratch copies only.
+- **[exposure](skills/exposure/SKILL.md)** — Check public repos for secrets, names and private facts across full history, pull request refs, issues, images and live sites. Ships `scan.py`, which never prints a matched value. Reports in chat only.
 
 ### Testing
 
@@ -46,6 +48,7 @@ Grouped by type. Each links to its `SKILL.md`.
 - **[visual-crawl](skills/visual-crawl/SKILL.md)** — Crawl the running app at random breakpoints, screenshot regressions, check token consistency.
 - **[playtest-personas](skills/playtest-personas/SKILL.md)** — Play a game as blind personas: a fresh subagent per persona reads only the manual and a persona card, plays through the real UI, and reports bugs, confusion, drag and delight. Needs a small per-game adapter.
 - **[first-ten-minutes](skills/first-ten-minutes/SKILL.md)** — Audit what a new user hits first in a running app or game: lost work, dead ends, false instructions, failures that stick. Reproduces and tries to disprove every finding before filing it. One subagent per product.
+- **[promises](skills/promises/SKILL.md)** — Check that a product does what its manual, README and on-screen text say, by testing the claims in the running product and breaking the behavior to see if a test notices.
 - **[visual-qa-pipeline](skills/visual-qa-pipeline/SKILL.md)** — Take a visual crawl all the way to shipped work: triage findings, file Major+ as GitHub issues with screenshots, batch the small stuff, and open fix PRs for mechanical token violations. Schedulable.
 - **[browser-debugger-cli](skills/browser-debugger-cli/SKILL.md)** — Inspect live pages via the Chrome DevTools Protocol through the `bdg` CLI. Token-efficient alternative to a full page snapshot.
 - **[github-screenshot](skills/github-screenshot/SKILL.md)** — Generate GitHub image markdown that renders in private repos (SHA-pinned github.com `?raw=true` links).

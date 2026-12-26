@@ -104,3 +104,14 @@ first-ten-minutes	audit the onboarding and file what you can prove
 -first-ten-minutes	play the game as a brand new player who never reads the manual
 -first-ten-minutes	crawl the site for visual bugs at different breakpoints
 -playtest-personas	audit the onboarding and file what you can prove
+data-safety	run a data safety audit on the budget app
+data-safety	can I lose data, and does the restore really work
+-data-safety	where do new users get stuck or lose work
+-first-ten-minutes	can I lose data, and does the restore really work
+promises	does the app do what the manual says
+promises	run the promises audit on my games and check our claims
+-promises	find stale docs and fix the README
+-doc-rot	does the app do what the manual says
+exposure	did I leak a secret in any of my public repos
+exposure	is it safe to make this repo public
+-exposure	run a data safety audit on the budget app
