@@ -327,7 +327,7 @@ Time: 4m 12s
 
 All tests passing! Ready to:
 - Commit changes: `git add . && git commit`
-- Create PR: `pr-review-fix-pipeline`
+- Create PR: `gh pr create`, with the repo's template filled in
 - Push: `git push`
 
 ### 💡 Insights
@@ -409,17 +409,7 @@ When test fails:
 4. Report flagged tests in final summary
 ```
 
-### With `pr-review-fix-pipeline`
-After tests pass:
-```
-1. Tests validated ✅
-2. Create/update PR
-3. Run pr-review-fix-pipeline
-4. Merge when approved
-```
-
-### With `worktree-enhanced`
-In worktree context:
+### In a git worktree
 ```
 1. Verify dev server running
 2. Run appropriate test suite

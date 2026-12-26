@@ -2,10 +2,9 @@
 doc-rot	are the docs in this repo still accurate
 doc-rot	the README is stale, can you fix it
 doc-rot	find commented-out code and outdated docstrings
--doc-rot	remove comments that just restate the code
-comment-reaper	too many pointless comments in this file
-comment-reaper	strip JSDoc that repeats the function name
-comment-reaper	remove comments that restate the code
+doc-rot	too many pointless comments in this file
+doc-rot	strip JSDoc that repeats the function name
+doc-rot	remove comments that restate the code
 plain-language-audit	this copy sounds like AI wrote it
 plain-language-audit	cut the jargon from our docs
 plain-language-audit	the UI text is too wordy
@@ -34,8 +33,6 @@ code-health-audit	what can we simplify, run an overengineering sweep
 code-health-audit	tech debt sweep of this repo
 abstraction-finder	where are we repeating ourselves
 abstraction-finder	find duplication worth extracting into a helper
-worktree-enhanced	set up a worktree for this feature
-worktree-enhanced	start a feature branch in isolation
 wrap-it-up	wrap it up, end of chat
 wrap-it-up	close out this conversation
 route	which model should I use for this
@@ -52,11 +49,10 @@ github-screenshot	embed a screenshot in this PR
 issue-maintenance	tidy the backlog labels
 issue-maintenance	re-prioritize open issues
 visual-crawl	crawl the site for visual bugs at different breakpoints
-visual-qa-pipeline	nightly visual QA that files issues
-visual-qa-pipeline	crawl and file issues with screenshots
+visual-crawl	nightly visual QA that files issues
+visual-crawl	crawl and file issues with screenshots
 browser-debugger-cli	check computed styles on this element
 browser-debugger-cli	query the DOM of the live page
-pr-review-fix-pipeline	review this PR and fix the easy findings
 ds-guard	check this CSS against the design system tokens
 evidence-check	how do you know that, show your work
 test-workflow	run the right tests before I commit
@@ -67,24 +63,19 @@ drupal-mental-model	what's the Drupal equivalent of a React hook
 ds-guard	check this className change against the design system
 evidence-check	prove it, what's your source for that claim
 github-screenshot	attach a screenshot to this issue
-pr-review-fix-pipeline	auto-fix the PR review findings
 project-bootstrap	stamp a CLAUDE.md in this new repo
 skill-parity	push my skills to all providers
 test-fix	fix the broken tests, assertions are failing
 test-workflow	run the unit suite after editing src before commit
 visual-crawl	screenshot visual issues at random breakpoints
 -doc-rot	cut the jargon and wordy sentences from the docs
--doc-rot	too many comments in this file
--comment-reaper	are the docs still current
--comment-reaper	this copy sounds like AI wrote it
+-doc-rot	this copy sounds like AI wrote it
 -plain-language-audit	are the docs still current
 -plain-language-audit	remove comments that restate the code
 -dead-code-cleanup	our tests don't actually test anything
 -test-reaper	find unused exports we can delete
 -test-fix	write the tests first then implement
 -tdd-implement	the tests are failing
--visual-crawl	nightly visual QA that files issues
--visual-qa-pipeline	crawl the site for visual bugs at different breakpoints
 -ship-issue	spec out issue 42 before I start
 -analyze-issue	take issue 17 all the way to merge
 -prioritize-issues	tidy the backlog labels

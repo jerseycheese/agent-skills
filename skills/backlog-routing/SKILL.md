@@ -21,7 +21,7 @@ which model**. The rest is delegated:
 | Which provider and model | `route` (your routing table plus current burn) |
 | Ranking | `prioritize-issues` |
 | Labels, dedupe, clustering | `issue-maintenance` |
-| Visual finding triage | `visual-qa-pipeline` (its severity ladder) |
+| Visual finding triage | `visual-crawl` (the triage table in its `references/file-and-fix.md`) |
 | Work inside a lane | `analyze-issue` → `tdd-implement` → `ship-issue` steps 1–5 |
 | CI red | `ci-fix-with-memory` |
 | After merge | `post-merge` |
@@ -84,7 +84,7 @@ Invoke as `backlog-routing <stage> [args]`.
 Turn raw findings into issues the later stages can route.
 
 1. Split the input into one finding per problem. Visual and UX findings go through
-   `visual-qa-pipeline`'s severity ladder:
+   `visual-crawl`'s severity ladder:
    - Critical and Major get their own issue.
    - Minor and cosmetic ones go into one roll-up issue with a checkbox each.
 2. Dedupe each finding against open issues (semantic search plus a title search). If it matches an
