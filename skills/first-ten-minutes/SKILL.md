@@ -28,7 +28,12 @@ For each target:
 
 1. Make a detached scratch worktree of the base commit and install its dependencies there.
 2. Give it a port nothing else uses.
-3. Isolate its saved data, and prove it. A web app gets a fresh browser profile. A native app gets a throwaway home or data folder. List the user's real data folder before and after, logs included, and compare. Some platforms ignore the usual override variables, so check where the first launch wrote before you go on.
+3. Isolate its saved data **before the first launch**. A web app gets a fresh browser profile and its own local database. For a native app:
+   - Find where it saves, from its docs or source. That's setup, so do it yourself and keep it out of the tester's blind pass.
+   - Copy the user's real data folder somewhere safe, and list its files, logs included.
+   - Point the app at a throwaway home or data folder. Some platforms ignore the usual override variables, so confirm this one honors yours with a harmless command first, such as printing its data path.
+   - After the first launch, compare the real folder with your list. Any difference means stop, restore it and tell the user.
+   - If you can't isolate it, don't launch it. Report the target as not tested.
 4. Make an evidence folder outside the repo for scripts, logs and screenshots.
 
 Run the build real users get. A dev server can hide or add screens, such as a setup prompt that only appears in production, so check a finding on the production build whenever the two could differ.
@@ -70,7 +75,7 @@ Drop whatever fails. Anything you couldn't reproduce is a guess: label it and do
 
 ## 6. Clean up
 
-Remove each worktree as soon as its target is done, not at the end. Stop only the processes you started, by process ID. Then confirm it: no scratch worktrees left, and nothing listening on your ports. If something of the user's did change, say so in the report.
+Remove each worktree, and any copy of the user's data, as soon as its target is done, not at the end. Stop only the processes you started, by process ID. Then confirm it: no scratch worktrees left, and nothing listening on your ports. If something of the user's did change, say so in the report.
 
 ## 7. Report
 
