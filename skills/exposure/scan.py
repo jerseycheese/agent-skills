@@ -40,11 +40,21 @@ def git(repo, *args, stdin=None):
     return subprocess.run(["git", "-C", repo, *args], input=stdin, capture_output=True, check=True).stdout
 
 
-def file_versions(repo, include_vendored):
+def latest_files(repo):
+    """Map blob id to path for the files in the latest version."""
+    rows = git(repo, "ls-tree", "-r", "-z", "HEAD").decode("utf8", "replace").split("\0")
+    return {row.split()[2]: row.split("\t", 1)[1] for row in rows if "\t" in row}
+
+
+def file_versions(repo, latest, include_vendored):
     """Yield (path, short id, bytes) once for every unique text file in history."""
     paths = {}
+    found = list(latest.items())
+    # Git names one path per blob, so the latest paths go first: they're the ones to act on.
     for line in git(repo, "rev-list", "--objects", "--all").decode("utf8", "replace").splitlines():
         sha, _, path = line.partition(" ")
+        found.append((sha, path))
+    for sha, path in found:
         if path and not BINARY.search(path) and (include_vendored or not VENDORED.search(path)):
             paths.setdefault(sha, path)
     if not paths:
@@ -96,7 +106,8 @@ def main():
                 hit["places"].add(place)
 
     files = 0
-    for path, short, data in file_versions(args.repo, args.include_vendored):
+    latest = latest_files(args.repo)
+    for path, short, data in file_versions(args.repo, latest, args.include_vendored):
         files += 1
         scan(data, f"file:{path}@{short}")
     commits = 0
@@ -113,7 +124,7 @@ def main():
                 posts += 1
                 scan(f"{post.get('t') or ''}\n{post.get('b') or ''}".encode(), f"post:{post['u']}")
 
-    head = {row.split()[2][:8] for row in git(args.repo, "ls-tree", "-r", "HEAD").decode("utf8", "replace").splitlines()}
+    head = {sha[:8] for sha in latest}
     print(f"searched {files} file versions, {commits} commits, {posts} posts")
     report = []
     order = list(rules)
